@@ -21,6 +21,19 @@ mkdir -p "$DIST"
 
 ZIP="$DIST/eset-website-list-$DATE.zip"
 
+# Read the ZIP back with Python, not unzip: unzip is missing on some Windows runner images.
+PY=""
+for c in python python3 py; do
+    if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import zipfile' >/dev/null 2>&1; then PY="$c"; break; fi
+done
+[ -n "$PY" ] || { echo "MISSING: python (needed to read the ZIP back)" >&2; exit 1; }
+zlist() {   # member names, one per line, LF only
+    "$PY" -c 'import sys,zipfile; sys.stdout.buffer.write("".join(n + "\n" for n in zipfile.ZipFile(sys.argv[1]).namelist()).encode())' "$1"
+}
+zread() {   # the bytes of the named members
+    "$PY" -c 'import sys,zipfile; z = zipfile.ZipFile(sys.argv[1]); [sys.stdout.buffer.write(z.read(n)) for n in sys.argv[2:]]' "$@"
+}
+
 # newest file matching a glob, error if none
 pick() {
     local pat="$1"; shift
@@ -57,7 +70,7 @@ rm -f "$ZIP"
 
 # ---------------------------------------------------------------- contracts on the REAL output
 fail=0
-list=$(unzip -Z1 "$ZIP")
+list=$(zlist "$ZIP")
 for f in START-HERE.bat Run-BlockWebsitesGui.bat Block-The-Websites.ps1 gui/Start-Gui.ps1 gui/steps.json \
          HOW-TO-IMPORT.txt revert-docs/eset-remove-guide.txt Run-Revert.bat; do
     echo "$list" | grep -qx "$f" || { echo "ERROR: $f missing from the ZIP"; fail=1; }
@@ -72,4 +85,4 @@ fi
 ( cd "$DIST" && sha256sum "$(basename "$ZIP")" > "$(basename "$ZIP").sha256" )
 echo '--- built ---'
 ( cd "$DIST" && sha256sum ./*.zip )
-unzip -Z1 "$ZIP" | sed 's|^|  |'
+zlist "$ZIP" | sed 's|^|  |'
