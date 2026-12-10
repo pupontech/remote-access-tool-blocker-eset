@@ -1,0 +1,230 @@
+{
+  "SchemaVersion": 2,
+  "Note": "The single list of steps the program-2 window can run. It only NAMES Block-The-Websites.ps1 and its arguments. Never put the tool's logic here or in the window. Schema: skills/script-gui/references/catalog.md in github.com/pupontech/Script-Gui-Architecture.",
+  "Tool": {
+    "Title": "Block the Remote-Access Websites",
+    "RequireAdmin": false,
+    "RunRootBase": "%LOCALAPPDATA%\\RemoteAccessToolBlocker\\gui-runs",
+    "VersionFile": "VERSION",
+    "Footer": "Builds the ESET list of blocked addresses. The import into ESET is done by hand. The programs are blocked by Remote Access Tool Blocker, a separate tool.",
+    "Credit": "both",
+    "PowerWarning": true,
+    "KeepAwake": false,
+    "HelpFile": "How to use.html",
+    "HelpText": "How to use this tool",
+    "MoreText": "More",
+    "DoneText": "Finished. Now import the list into ESET by hand.",
+    "LockedText": "A step is running. Wait for it to finish."
+  },
+  "Modes": {
+    "Build": {
+      "Phase": "BUILD",
+      "RunRoot": "new",
+      "Label": "Build the ESET website list",
+      "Description": "Writes the list of the remote-access tools' websites, copies its file path, and opens the folder, the list, ESET and the import guide. You then import it into ESET by hand."
+    },
+    "OpenFolder": {
+      "Phase": "OPENFOLDER",
+      "RunRoot": "new",
+      "Label": "Open the list folder",
+      "Description": "Opens the folder holding the list you built, with the file selected. Nothing is rebuilt."
+    },
+    "OpenList": {
+      "Phase": "OPENLIST",
+      "RunRoot": "new",
+      "Label": "Open the list in Notepad",
+      "Description": "Opens the list you built in Notepad. Nothing is rebuilt."
+    }
+  },
+  "Asks": {
+    "Choose": {
+      "Title": "Which tools' websites to block",
+      "Message": "Ticked = the tool's websites go on the list. Untick a tool the customer really uses, so it is not blocked on the web.\r\n\r\nScreenConnect and about 50 other remote-access tools are always on the list.",
+      "Checks": [
+        {
+          "Key": "TeamViewer",
+          "Text": "TeamViewer",
+          "Checked": true
+        },
+        {
+          "Key": "AnyDesk",
+          "Text": "AnyDesk",
+          "Checked": true
+        },
+        {
+          "Key": "RustDesk",
+          "Text": "RustDesk",
+          "Checked": true
+        },
+        {
+          "Key": "Splashtop",
+          "Text": "Splashtop",
+          "Checked": false
+        }
+      ],
+      "Sets": "DoBuild",
+      "Default": false,
+      "AcceptText": "Build the list",
+      "RefuseText": "Cancel"
+    }
+  },
+  "Prompts": [],
+  "Steps": [
+    {
+      "Id": "1",
+      "Title": "The website list",
+      "Phases": [
+        "BUILD",
+        "OPENFOLDER",
+        "OPENLIST"
+      ],
+      "Calls": [
+        {
+          "Script": "Block-The-Websites.ps1",
+          "Args": [
+            "-Action",
+            "Build",
+            {
+              "When": [
+                "Answer:TeamViewer"
+              ],
+              "Args": [
+                "-BlockTeamViewer"
+              ]
+            },
+            {
+              "When": [
+                "Answer:AnyDesk"
+              ],
+              "Args": [
+                "-BlockAnyDesk"
+              ]
+            },
+            {
+              "When": [
+                "Answer:Splashtop"
+              ],
+              "Args": [
+                "-BlockSplashtop"
+              ]
+            },
+            {
+              "When": [
+                "Answer:RustDesk"
+              ],
+              "Args": [
+                "-BlockRustDesk"
+              ]
+            }
+          ],
+          "Ask": "Choose",
+          "When": [
+            "Answer:DoBuild"
+          ],
+          "SkipText": "Cancelled. No list was built.",
+          "OnNonZero": "Stop",
+          "StopMessage": "The list was not built. Read the lines above.",
+          "KeepChildrenOnClose": true,
+          "Capture": [
+            {
+              "Var": "ListFile",
+              "Pattern": "^LISTFILE: (.+)$"
+            },
+            {
+              "Var": "Entries",
+              "Pattern": "^ENTRIES: (.+)$"
+            },
+            {
+              "Var": "Clipboard",
+              "Pattern": "^CLIPBOARD: (.+)$"
+            }
+          ],
+          "Phases": [
+            "BUILD"
+          ]
+        },
+        {
+          "Script": "Block-The-Websites.ps1",
+          "Args": [
+            "-Action",
+            "OpenFolder"
+          ],
+          "KeepChildrenOnClose": true,
+          "ExitCodes": {
+            "2": {
+              "Status": "Warn",
+              "Message": "No list has been built yet. Build it first.",
+              "Counts": false
+            }
+          },
+          "Capture": [
+            {
+              "Var": "ListFile",
+              "Pattern": "^LISTFILE: (.+)$"
+            },
+            {
+              "Var": "Entries",
+              "Pattern": "^ENTRIES: (.+)$"
+            }
+          ],
+          "Phases": [
+            "OPENFOLDER"
+          ]
+        },
+        {
+          "Script": "Block-The-Websites.ps1",
+          "Args": [
+            "-Action",
+            "OpenList"
+          ],
+          "KeepChildrenOnClose": true,
+          "ExitCodes": {
+            "2": {
+              "Status": "Warn",
+              "Message": "No list has been built yet. Build it first.",
+              "Counts": false
+            }
+          },
+          "Capture": [
+            {
+              "Var": "ListFile",
+              "Pattern": "^LISTFILE: (.+)$"
+            },
+            {
+              "Var": "Entries",
+              "Pattern": "^ENTRIES: (.+)$"
+            }
+          ],
+          "Phases": [
+            "OPENLIST"
+          ]
+        }
+      ]
+    }
+  ],
+  "Results": [
+    {
+      "Label": "Import file",
+      "Path": "{Var:ListFile}"
+    },
+    {
+      "Label": "Entries",
+      "Var": "Entries"
+    },
+    {
+      "Label": "File path on the clipboard",
+      "Var": "Clipboard",
+      "When": [
+        "Phase:BUILD"
+      ]
+    },
+    {
+      "Label": "Last step, by hand",
+      "Text": "In ESET press F5, then follow HOW-TO-IMPORT.txt (opened in Notepad).",
+      "When": [
+        "Phase:BUILD",
+        "Var:ListFile"
+      ]
+    }
+  ]
+}

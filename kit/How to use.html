@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block the Remote-Access Websites - how to use</title>
+<style>
+  :root { --bg: #ffffff; --fg: #1d1f24; --muted: #5b6270; --line: #d9dde4; --accent: #1f5fbf; --warn-bg: #fff4e0; --warn-fg: #7a4a00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17191d; --fg: #e8eaee; --muted: #a3a9b5; --line: #343943; --accent: #7fb0ff; --warn-bg: #3a2c12; --warn-fg: #ffd38a; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 28px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  p.lead { color: var(--muted); margin-top: 0; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  code { font-family: Consolas, monospace; font-size: 14px; }
+  .note { background: var(--warn-bg); color: var(--warn-fg); padding: 10px 14px; border-radius: 6px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Block the Remote-Access Websites</h1>
+<p class="lead">Builds the list of the remote-access tools' download pages and web consoles for ESET's web filter.
+Only for PCs that run ESET. No administrator rights needed.</p>
+
+<p class="note">The import into ESET is done BY HAND. This program builds the list and opens everything you need,
+but it cannot import the list and cannot check that you did.</p>
+
+<h2>Build and import the list</h2>
+<ol>
+  <li>Choose <b>Build the ESET website list</b> and press <b>Start</b>.</li>
+  <li>Tick the tools whose websites to block. TeamViewer, AnyDesk and RustDesk start ticked; Splashtop starts unticked. Untick a tool the customer uses. Press <b>Build the list</b>.</li>
+  <li>The program writes <code>eset-blocked-urls.txt</code>, copies its file path to the clipboard, and opens the folder, the list, ESET and the guide <code>HOW-TO-IMPORT.txt</code>.</li>
+  <li>In ESET press <b>F5</b> and follow the guide: click <b>Import</b>, paste the copied file path into <b>File name</b>, then <b>Open</b> and <b>OK</b>.</li>
+</ol>
+<p>Tip: import it into a NEW list named "RMM scam block (lolrmm)", so taking it out later is one click.
+The list is one combined file; <code>url-review.csv</code> next to it shows which antivirus, SaaS and VPN domains it includes.</p>
+
+<h2>Finding the list again</h2>
+<p>Choose <b>Open the list folder</b> or <b>Open the list in Notepad</b>. Neither rebuilds the list.
+The file is <code>%USERPROFILE%\LOLRMM-UrlList\latest\eset-blocked-urls.txt</code>.</p>
+
+<h2>Undoing it later</h2>
+<p>Building the list also installs the undo tool in <code>C:\RemoteAccessToolBlocker</code>. Its
+<code>Run-Revert.bat</code> opens ESET and a guide for taking the list back out, which is also a by-hand step.</p>
+
+<h2>If something goes wrong</h2>
+<ul>
+  <li><b>The list was not built:</b> the catalogue is downloaded from lolrmm.io; check the PC is online and read the lines in the window.</li>
+  <li><b>The file path was not copied:</b> the window names the file; in ESET choose Import and browse to it.</li>
+  <li><b>The window does not open:</b> read the console window behind it. <code>Run-LolrmmUrlList.bat</code> is the console fallback.</li>
+</ul>
+
+<p class="note">The programs themselves are blocked by a separate tool, <a href="https://github.com/pupontech/remote-access-tool-blocker">Remote Access Tool Blocker</a>. It needs no antivirus.</p>
+</main>
+</body>
+</html>
